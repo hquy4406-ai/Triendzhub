@@ -1,0 +1,54 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+local invisible = false
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+
+local Button = Instance.new("TextButton")
+Button.Parent = ScreenGui
+Button.Size = UDim2.new(0, 120, 0, 30)
+Button.Position = UDim2.new(0.5, -60, 0, 10) -- trên đầu màn hình
+Button.Text = "TÀNG HÌNH"
+Button.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button.BorderSizePixel = 0
+Button.TextScaled = true
+Button.Active = true
+Button.Draggable = true -- kéo nút được
+
+-- Hàm tàng hình
+local function setInvisible(state)
+	for _, v in pairs(character:GetDescendants()) do
+		if v:IsA("BasePart") then
+			if state then
+				v.Transparency = 1 -- người khác không thấy
+				v.LocalTransparencyModifier = 0 -- mình vẫn thấy
+			else
+				v.Transparency = 0
+				v.LocalTransparencyModifier = 0
+			end
+		elseif v:IsA("Decal") then
+			v.Transparency = state and 1 or 0
+		end
+	end
+end
+
+-- Click nút
+Button.MouseButton1Click:Connect(function()
+	invisible = not invisible
+	setInvisible(invisible)
+	Button.Text = invisible and "HIỆN HÌNH" or "TÀNG HÌNH"
+end)
+
+-- Nếu respawn thì vẫn dùng được
+player.CharacterAdded:Connect(function(char)
+	character = char
+	wait(1)
+	if invisible then
+		setInvisible(true)
+	end
+end)
